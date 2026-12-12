@@ -68,7 +68,8 @@ const VALUE_EXTRACT_MAP = {
     'UINT16': (value) => value.uint16Value,
     'INT16': (value) => value.int16Value,
     'SINT16': (value) => value.sint16Value,
-    'FLOAT': (value) => value.floatValue,
+    // Archive and realtime JSON can spell the same single-precision value differently.
+    'FLOAT': ({ floatValue }) => Number.isFinite(floatValue) ? Math.fround(floatValue) : floatValue,
     'DOUBLE': (value) => value.doubleValue,
     'STRING': (value) => value.stringValue,
     'ENUMERATED': (value) => value.stringValue,
