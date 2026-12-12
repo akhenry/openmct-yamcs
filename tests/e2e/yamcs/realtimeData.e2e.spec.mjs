@@ -534,13 +534,20 @@ test.describe('Realtime telemetry displays', () => {
         });
     }
 
+    function expectedEngineeringValue(engValue) {
+        // QuickStart can return a short JSON decimal for a single-precision FLOAT.
+        // Decode it independently of the adapter before comparing exact values.
+        if (Number.isFinite(engValue.floatValue)) {
+            return new Float32Array([engValue.floatValue])[0];
+        }
+
+        return engValue.floatValue ?? engValue.stringValue ?? engValue.uint32Value ?? engValue.booleanValue;
+    }
+
     function toParameterNameToValueMap(latestParameterValueObjects) {
         return latestParameterValueObjects.reduce((mapping, parameterValue) => {
-            mapping[parameterValue.id.name.substring(parameterValue.id.name.lastIndexOf('/') + 1)] =
-            String(parameterValue.engValue.floatValue
-              ?? parameterValue.engValue.stringValue
-              ?? parameterValue.engValue.uint32Value
-              ?? parameterValue.engValue.booleanValue);
+            const name = parameterValue.id.name.substring(parameterValue.id.name.lastIndexOf('/') + 1);
+            mapping[name] = String(expectedEngineeringValue(parameterValue.engValue));
 
             return mapping;
         }, {});
@@ -550,10 +557,7 @@ test.describe('Realtime telemetry displays', () => {
         return listOfParameterValueObjects.map((parameterValue) => {
             return {
                 timestamp: parameterValue.generationTime,
-                value: parameterValue.engValue.floatValue
-                ?? parameterValue.engValue.stringValue
-                ?? parameterValue.engValue.uint32Value
-                ?? parameterValue.engValue.booleanValue
+                value: expectedEngineeringValue(parameterValue.engValue)
             };
         });
     }
